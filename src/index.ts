@@ -6,8 +6,6 @@ import { registerDocsTool } from "./tools/docs.js";
 import { registerScrapeTools } from "./tools/scrape.js";
 import { registerSearchTools } from "./tools/search.js";
 
-const STATUS_ID = "pi-ketch";
-
 export default function ketchExtension(pi: ExtensionAPI): void {
   registerSearchTools(pi);
   registerScrapeTools(pi);
@@ -15,12 +13,4 @@ export default function ketchExtension(pi: ExtensionAPI): void {
   registerDocsTool(pi);
   registerCrawlTool(pi);
   registerDiagnostics(pi);
-
-  pi.on("session_start", (_event, ctx) => {
-    ctx.ui.setStatus(STATUS_ID, "🌐 ketch: active");
-  });
-
-  pi.on("session_shutdown", (_event, ctx) => {
-    ctx.ui.setStatus(STATUS_ID, undefined);
-  });
 }

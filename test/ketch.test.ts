@@ -3,6 +3,8 @@ import { chmod, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import ketchExtension from "../src/index.js";
 import { KetchError, runKetch, runKetchCrawl, statusForExitCode } from "../src/ketch.js";
 
 async function fakeKetch(): Promise<string> {
@@ -33,6 +35,22 @@ if (mode === "crawl-fake") {
   await chmod(path, 0o755);
   return path;
 }
+
+test("does not register session status handlers", () => {
+  const events: string[] = [];
+  const pi = {
+    registerTool() {},
+    registerCommand() {},
+    on(event: string) {
+      events.push(event);
+    },
+  } as unknown as ExtensionAPI;
+
+  ketchExtension(pi);
+
+  assert.equal(events.includes("session_start"), false);
+  assert.equal(events.includes("session_shutdown"), false);
+});
 
 test("maps Ketch exit codes", () => {
   assert.equal(statusForExitCode(0), "ok");
