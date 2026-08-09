@@ -13,11 +13,11 @@ Before calling tools, define a small budget:
 
 ## Execute
 
-1. Use `ketch_search` with `allBackends: true` so Ketch queries every search backend it currently considers usable; do not hardcode backend names.
+1. Use `ketch_search_deep` with `backends: ["all"]` so Ketch queries every search backend it currently considers usable; do not hardcode backend names.
 2. Search with narrowly varied queries rather than repeating synonyms.
 3. Deduplicate hosts and select sources deliberately.
 4. Prefer primary sources plus one independent corroborating source.
-5. Scrape only selected URLs unless every result is genuinely needed. Retry once with `forceBrowser: true` only when a normal scrape returns empty, incomplete, or JavaScript-shell content.
+5. Scrape one selected URL with `ketch_scrape`, or multiple independent selected URLs with `ketch_scrape_batch`. Retry a single page once with `forceBrowser: true` only when a normal scrape returns empty, incomplete, or JavaScript-shell content.
 6. Use `ketch_code` to verify claims about real-world adoption.
 7. Use `ketch_docs` for library contracts rather than relying on blog summaries.
 8. Check warnings and partial failures after every batch or crawl.

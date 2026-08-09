@@ -3,14 +3,14 @@ import { registerDiagnostics } from "./diagnostics.js";
 import { registerCodeTool } from "./tools/code.js";
 import { registerCrawlTool } from "./tools/crawl.js";
 import { registerDocsTool } from "./tools/docs.js";
-import { registerScrapeTool } from "./tools/scrape.js";
-import { registerSearchTool } from "./tools/search.js";
+import { registerScrapeTools } from "./tools/scrape.js";
+import { registerSearchTools } from "./tools/search.js";
 
 const STATUS_ID = "pi-ketch";
 
 export default function ketchExtension(pi: ExtensionAPI): void {
-  registerSearchTool(pi);
-  registerScrapeTool(pi);
+  registerSearchTools(pi);
+  registerScrapeTools(pi);
   registerCodeTool(pi);
   registerDocsTool(pi);
   registerCrawlTool(pi);

@@ -78,7 +78,7 @@ ketch doctor
 ketch search "test query"
 ```
 
-The operator chooses the backend; the agent normally does not. The bundled skill tells Pi to call `ketch_search` without `backend`, `multi`, or `allBackends`, so routine searches use your configured default. For deep or contested research, the agent may use `allBackends: true` to query every usable provider and fuse the rankings. An explicit `multi` list is reserved for a provider comparison you requested.
+The operator chooses the backend; the routine `ketch_search` schema has no backend selector and always uses your configured default. For deep or contested research, `ketch_search_deep` accepts one required `backends` array: use `["all"]` to query every usable provider, one provider for a targeted search, or multiple providers for an explicit comparison.
 
 If another Pi extension exposes overlapping search or page-extraction tools, disable that extension in `~/.pi/agent/settings.json` to prevent duplicate tools and conflicting routing instructions. You can leave the package installed.
 
@@ -88,8 +88,10 @@ Configure only the surfaces you plan to use. Each row below maps an agent tool t
 
 | Pi tool | Ketch capability | Starts with | Optional setup |
 | --- | --- | --- | --- |
-| `ketch_search` | Web search | Your configured default backend | Add more search providers for federated research. Brave and Firecrawl require API keys. |
-| `ketch_scrape` | Page extraction | Direct HTTP fetching and the local page cache | Install Chromium for JavaScript-rendered pages. |
+| `ketch_search` | Routine web search | Your configured default backend | Configure one default provider. |
+| `ketch_search_deep` | Federated or targeted web search | Explicit `backends` selection | Add more search providers for corroboration. Brave and Firecrawl require API keys. |
+| `ketch_scrape` | Single-page extraction | Direct HTTP fetching and the local page cache | Install Chromium for JavaScript-rendered pages. |
+| `ketch_scrape_batch` | Extraction of 1-20 independent URLs | Direct HTTP fetching and the local page cache | Install Chromium for JavaScript-rendered pages. |
 | `ketch_crawl` | Bounded site crawling | Direct HTTP fetching and the local page cache | Install Chromium for JavaScript-rendered pages. |
 | `ketch_code` | Public OSS code search | grep.app | Sourcegraph needs no setup. GitHub can use `gh auth login`, `GITHUB_TOKEN`, or Ketch's `github_token`. |
 | `ketch_docs` | Library documentation | Context7 | Set `context7_api_key`; this surface requires a Context7 key. |
@@ -108,8 +110,10 @@ Run `ketch doctor` after changing configuration. It probes configured search pro
 
 | Tool | Use it for |
 | --- | --- |
-| `ketch_search` | Current web results, news, comparisons, and opinions |
-| `ketch_scrape` | Clean Markdown or raw HTML from known URLs |
+| `ketch_search` | Routine current web results, news, comparisons, and opinions |
+| `ketch_search_deep` | Deep corroboration, provider comparisons, and targeted backend retries |
+| `ketch_scrape` | Clean Markdown or raw HTML from one known URL |
+| `ketch_scrape_batch` | Bounded extraction from multiple known URLs |
 | `ketch_code` | Real-world usage examples in public OSS repositories |
 | `ketch_docs` | Resolving libraries and querying Context7 documentation |
 | `ketch_crawl` | Bounded, same-host site crawling with partial results |
@@ -163,7 +167,7 @@ Configuration changes, browser installation, cache mutation, package upgrades, a
 `pi-ketch` applies bounds before returning external content to the model:
 
 - Unknown pages default to 6,000 characters.
-- Batch scraping accepts at most 20 URLs.
+- `ketch_scrape_batch` accepts at most 20 URLs.
 - Crawls default to 30 pages, depth 3, and 6,000 characters per page.
 - Crawls stop after three minutes and preserve collected pages as partial results.
 - Final output follows Pi's 50 KB / 2,000-line tool limit.

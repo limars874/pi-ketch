@@ -1,22 +1,31 @@
 import { StringEnum } from "@earendil-works/pi-ai";
 import { Type, type Static } from "typebox";
 
-const SearchBackend = StringEnum(["brave", "ddg", "searxng", "exa", "firecrawl", "keenable"] as const);
+const DeepSearchBackend = StringEnum(["all", "brave", "ddg", "searxng", "exa", "firecrawl", "keenable"] as const);
 const CodeBackend = StringEnum(["grepapp", "sourcegraph", "github"] as const);
 const DocsBackend = StringEnum(["context7"] as const);
 
-export const SearchParams = Type.Object({
+const searchProperties = {
   query: Type.String({ description: "Web search query." }),
-  backend: Type.Optional(SearchBackend),
-  multi: Type.Optional(Type.Array(SearchBackend, { description: "Query an explicit backend set only for deep research, corroboration, or a user-requested provider comparison. Never use for routine searches; omit it to use the configured default backend. Cannot be combined with backend or allBackends.", maxItems: 6 })),
-  allBackends: Type.Optional(Type.Boolean({ description: "Query every search backend Ketch currently considers usable. Use only for contested or deep research; never for routine searches." })),
   limit: Type.Optional(Type.Integer({ description: "Maximum results. Defaults to Ketch config; capped at 20.", minimum: 1, maximum: 20 })),
   scrape: Type.Optional(Type.Boolean({ description: "Fetch result pages and include extracted content." })),
   trim: Type.Optional(Type.Boolean({ description: "Strip Markdown formatting from scraped content." })),
   maxChars: Type.Optional(Type.Integer({ description: "Maximum scraped characters per result. Defaults to 6000 when scrape is enabled.", minimum: 1, maximum: 20000 })),
-  searxngUrl: Type.Optional(Type.String({ description: "Override the configured SearXNG endpoint." })),
-});
+};
+
+export const SearchParams = Type.Object(searchProperties);
 export type SearchArgs = Static<typeof SearchParams>;
+
+export const DeepSearchParams = Type.Object({
+  ...searchProperties,
+  backends: Type.Array(DeepSearchBackend, {
+    description: "Search backends to query. Use [\"all\"] for every usable backend, one provider for targeted search, or multiple providers for explicit corroboration. Do not combine \"all\" with provider names.",
+    minItems: 1,
+    maxItems: 6,
+  }),
+  searxngUrl: Type.Optional(Type.String({ description: "Override the configured SearXNG endpoint when explicitly querying SearXNG." })),
+});
+export type DeepSearchArgs = Static<typeof DeepSearchParams>;
 
 export const CodeParams = Type.Object({
   query: Type.String({ description: "Literal or regular-expression code query for public OSS repositories." }),
@@ -37,9 +46,7 @@ export const DocsParams = Type.Object({
 });
 export type DocsArgs = Static<typeof DocsParams>;
 
-export const ScrapeParams = Type.Object({
-  url: Type.Optional(Type.String({ description: "One HTTP(S) URL to scrape. Provide exactly one of url or urls." })),
-  urls: Type.Optional(Type.Array(Type.String(), { description: "HTTP(S) URLs to scrape in one batch. Provide exactly one of url or urls.", minItems: 1, maxItems: 20 })),
+const scrapeProperties = {
   selector: Type.Optional(Type.String({ description: "CSS selector to extract. Incompatible with raw." })),
   trim: Type.Optional(Type.Boolean({ description: "Strip Markdown formatting. Incompatible with raw." })),
   maxChars: Type.Optional(Type.Integer({ description: "Maximum characters per page. Defaults to 6000.", minimum: 1, maximum: 20000 })),
@@ -47,9 +54,20 @@ export const ScrapeParams = Type.Object({
   raw: Type.Optional(Type.Boolean({ description: "Return raw HTML instead of extracted Markdown." })),
   forceBrowser: Type.Optional(Type.Boolean({ description: "Force configured headless-browser rendering." })),
   noLlmsTxt: Type.Optional(Type.Boolean({ description: "Disable automatic /llms.txt detection for bare domains." })),
-  concurrency: Type.Optional(Type.Integer({ description: "Batch concurrency. Defaults to 5; capped at 16.", minimum: 1, maximum: 16 })),
+};
+
+export const ScrapeParams = Type.Object({
+  url: Type.String({ description: "One HTTP(S) URL to scrape." }),
+  ...scrapeProperties,
 });
 export type ScrapeArgs = Static<typeof ScrapeParams>;
+
+export const BatchScrapeParams = Type.Object({
+  urls: Type.Array(Type.String(), { description: "HTTP(S) URLs to scrape in one batch.", minItems: 1, maxItems: 20 }),
+  ...scrapeProperties,
+  concurrency: Type.Optional(Type.Integer({ description: "Batch concurrency. Defaults to 5; capped at 16.", minimum: 1, maximum: 16 })),
+});
+export type BatchScrapeArgs = Static<typeof BatchScrapeParams>;
 
 export const CrawlParams = Type.Object({
   url: Type.String({ description: "HTTP(S) seed URL. Ketch crawls the same host breadth-first." }),
